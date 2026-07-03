@@ -4,6 +4,7 @@ Scrape installed EPICS support module versions and Python package versions
 into a single JSON manifest, for publishing alongside the IOC schema on
 each tagged GitHub Release.
 """
+
 import json
 import pathlib
 import subprocess
@@ -28,7 +29,10 @@ DEFAULT_ORGANIZATION = "https://github.com/epics-modules"
 
 def _looks_like_commit_sha(version: str) -> bool:
     """full or short git commit SHAs are 7-40 lowercase hex chars."""
-    return 7 <= len(version) <= 40 and all(c in "0123456789abcdef" for c in version.lower())
+    version_str = str(version)
+    return 7 <= len(version_str) <= 40 and all(
+        c in "0123456789abcdef" for c in version_str.lower()
+    )
 
 
 def get_epics_modules(root: pathlib.Path) -> dict:
@@ -37,7 +41,6 @@ def get_epics_modules(root: pathlib.Path) -> dict:
 
     # look though all install.yml files in ibek-support built in the dependency tree
     for filepath in sorted(root.rglob("*.install.yml")):
-
         try:
             data = _yaml.load(filepath.read_text())
 
@@ -57,7 +60,9 @@ def get_epics_modules(root: pathlib.Path) -> dict:
             "version": version,
             "organization": organization,
             "git-repo": git_repo,
-            "pinned-to-commit": _looks_like_commit_sha(version), # identify when pinned to a commit and not an actual release
+            "pinned-to-commit": _looks_like_commit_sha(
+                version
+            ),  # identify when pinned to a commit and not an actual release
         }
 
     return modules
